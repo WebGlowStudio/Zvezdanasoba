@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zvezdana soba</title>
+<meta name="claude:search" content="Mala aplikacija za opuštanje na noćnom nebu. Hvataš zvezdice i oblačiće s poslovnim afirmacijama iznad kreveta u kome spava meda, slažeš sazvežđa i skupljaš ih u kolekciju. Ima i tarot za posao sa tri karte, karticu s afirmacijama i listu želja. Liči na igricu za smirivanje i dnevnik manifestacije.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Nunito:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14112e;--panel:#221c4a;--line:#534AB7;--ink:#EEEDFE;--soft:#CECBF6;--mute:#AFA9EC;--gold:#FAC775;--pink:#ED93B1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.v{font-family:"Cormorant Garamond",Georgia,serif}
+button{font:600 14px Nunito,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+.sec{display:none}.sec.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+h1{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:38px;line-height:1.05;margin:6px 0 2px;text-align:center;color:var(--gold)}
+.sub{text-align:center;color:var(--mute);font-size:14px;margin:0 0 14px}
+nav{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+nav button{flex:1;font-size:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;border-color:#3C3489}
+nav button i{font-size:20px}
+nav button.on{background:var(--panel);border-color:var(--gold);color:var(--gold)}
+</style>
+<h1>Zvezdana soba</h1>
+<p class="sub">mesto za mir, sreću i dobre poslove</p>
+<nav id="nav">
+<button data-s="igra" class="on"><i class="ti ti-moon-stars" aria-hidden="true"></i>Igra</button>
+<button data-s="tarot"><i class="ti ti-cards" aria-hidden="true"></i>Tarot</button>
+<button data-s="afir"><i class="ti ti-sparkles" aria-hidden="true"></i>Afirmacije</button>
+<button data-s="zelje"><i class="ti ti-star" aria-hidden="true"></i>Želje</button>
+<button data-s="kol"><i class="ti ti-chart-dots-3" aria-hidden="true"></i>Sazvežđa</button>
+</nav>
+
+<style>
+#cv{width:100%;display:block;border-radius:20px;touch-action:manipulation;cursor:pointer}
+.row{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:8px 4px 0}
+#aff{min-height:56px;text-align:center;font-size:21px;line-height:1.4;padding:12px 8px 4px;transition:opacity .5s}
+.card{background:var(--panel);border:1px solid var(--mute);border-radius:18px;padding:20px 18px;text-align:center}
+</style>
+<section id="igra" class="sec on">
+<canvas id="cv" width="360" height="520"></canvas>
+<div class="row"><span id="cname"></span><span id="cnt"></span></div>
+<div id="aff" class="v">Dodirni oblačiće, zvezdice, medu ili mesec</div>
+<div id="card" class="card" style="display:none;margin-top:10px">
+<div style="font-size:13px;color:var(--mute)">tvoja poslovna karta</div>
+<div id="cicon" style="font-size:36px;color:var(--gold);margin:6px 0"></div>
+<div id="ctitle" class="v" style="font-size:26px;font-weight:600"></div>
+<div id="ctext" class="v" style="font-size:19px;color:var(--soft);margin-top:6px;line-height:1.4"></div>
+</div>
+</section>
+
+<style>
+#spread{display:flex;gap:8px}
+.tc{flex:1;min-height:200px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px;cursor:pointer;text-align:center;transition:transform .3s}
+.tc small{font-size:13px;color:var(--mute)}
+</style>
+<section id="tarot" class="sec">
+<p class="v" style="text-align:center;color:var(--soft);font-size:20px;margin:4px 0 14px">Postavi pitanje o poslu, pa okreni karte</p>
+<div id="spread"></div>
+<p id="tmsg" class="v" style="text-align:center;font-size:20px;min-height:28px;margin:14px 0 6px"></p>
+<div style="text-align:center"><button id="shuf"><i class="ti ti-refresh" aria-hidden="true"></i> Promešaj špil</button></div>
+</section>
+
+<section id="afir" class="sec">
+<div class="card" style="min-height:170px;display:flex;flex-direction:column;justify-content:center"><div style="font-size:13px;color:var(--mute);margin-bottom:8px">afirmacija za tebe</div><div id="abig" class="v" style="font-size:27px;line-height:1.3"></div></div>
+<div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+<button id="anext"><i class="ti ti-arrow-right" aria-hidden="true"></i> Sledeća</button>
+<button id="asave"><i class="ti ti-heart" aria-hidden="true"></i> Sačuvaj</button>
+</div>
+<p style="font-size:13px;color:var(--mute);margin:20px 0 6px">Tvoje omiljene</p>
+<div id="alist"></div>
+</section>
+
+<style>
+input{width:100%;font:16px Nunito,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+input::placeholder{color:#7F77DD}
+.it{background:var(--panel);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:15px;display:flex;gap:8px;align-items:flex-start}
+.it i{color:var(--gold);margin-top:3px}
+.it .x{margin-left:auto;border:0;min-height:0;padding:0 4px;color:var(--mute)}
+</style>
+<section id="zelje" class="sec">
+<p class="v" style="text-align:center;color:var(--soft);font-size:20px;margin:4px 0 14px">Napiši šta želiš za WebGlow, kao da se već desilo</p>
+<input id="wish" type="text" placeholder="Imam 5 novih klijenata ovog meseca">
+<div id="werr" style="font-size:13px;color:#F09595;min-height:20px;margin-top:4px"></div>
+<div style="text-align:center"><button id="wsend"><i class="ti ti-send" aria-hidden="true"></i> Pošalji zvezdama</button></div>
+<p id="wmsg" class="v" style="text-align:center;font-size:20px;min-height:28px;margin:12px 0 8px"></p>
+<div id="wlist"></div>
+</section>
+
+<style>
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cc{background:var(--panel);border:1px solid #3C3489;border-radius:14px;padding:12px}
+.cc.got{border-color:var(--gold)}
+.cc b{font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;display:block}
+.cc p{margin:4px 0 0;font-size:13px;color:var(--soft);line-height:1.4}
+.cc .n{font-size:12px;color:var(--mute);margin-top:6px}
+</style>
+<section id="kol" class="sec">
+<p class="v" style="text-align:center;color:var(--soft);font-size:20px;margin:4px 0 14px">Tvoja kolekcija sazvežđa. Složi ih u igri da zasijaju.</p>
+<div id="cg" class="cg"></div>
+</section>
+<p style="text-align:center;font-size:13px;color:#7F77DD;margin-top:28px">Omiljene, želje i sazvežđa ostaju sačuvani na ovom telefonu.</p>
+</main>
+
+<script>
+{
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem('zs_'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem('zs_'+k,JSON.stringify(v))}catch(e){}};
+
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(o=>o.classList.toggle('on',o===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));if(b.dataset.s==='kol')renderKol()});
+
+const AFF=["Pravi klijenti te već traže.","Tvoji sajtovi otvaraju vrata tuđim biznisima.","Vredna si svake cene koju tražiš.","Svako ne te približava velikom da.","WebGlow Studio raste iz dana u dan.","Tvoj portfolio govori umesto tebe.","Novac lako i rado dolazi kroz tvoj rad.","Ti si profesionalka koju klijenti preporučuju.","Svaka poruka može da bude novi posao.","Tvoja kreativnost je tvoja najjača usluga.","Posao iz snova je već na putu ka tebi.","Smeš da pustiš ono što nije za tebe.","Tvoje ponude stižu do pravih ljudi.","Ono što gradiš danas, sutra te hrani.","Klijenti su srećni što rade s tobom.","Tvoj trud se vidi, i biće nagrađen."];
+const CL=["Klijenti dolaze","Moj rad vredi","Lako prodajem","Sajtovi mi sijaju","Pare stižu","Uspešna sam","Ponude stižu","Moj biznis raste","Dobra cena je ok","Javljaju mi se","Obilje stiže","Profesionalna sam","Biram dobre klijente","Preporučuju me"];
+const MEDA=["Meda kaže: tvoj sledeći klijent već piše poruku.","Meda kaže: ti si najbolja dizajnerka u Kragujevcu.","Meda kaže: odmori se, i odmor je deo posla.","Meda kaže: ko ne zna da ceni, nije tvoj klijent.","Meda kaže: ja bih kupio sajt od tebe odmah."];
+const MOON=["Mesec šapuće: seme koje si posejala već klija.","Mesec šapuće: pravi ljudi stižu u pravo vreme.","Mesec šapuće: nije svaki pratilac kupac, i to je ok.","Mesec šapuće: tvoja vrednost ne zavisi od jedne poruke."];
+const TAROT=[["Zvezda","ti-star","Tvoje ime počinje da se čuje. Prilike stižu preko preporuka."],["Mag","ti-wand","Imaš sve alate. Vreme je da pokreneš ono što planiraš."],["Sunce","ti-sun","Uspeh je blizu. Projekat donosi radost i zaradu."],["Carica","ti-flower","Biznis cveta kroz kreativnost. Daj mu ljubav i rašće."],["Car","ti-crown","Postavi jasne cene i granice. Struktura donosi stabilnost."],["Svet","ti-world","Krug se zatvara uspehom. Uskoro slaviš veliki posao."],["Trojka pentakla","ti-users","Saradnja donosi plodove. Neko prepoznaje tvoj kvalitet."],["Desetka pentakla","ti-coin","Trud se pretvara u sigurnu zaradu."],["Točak sreće","ti-refresh","Sreća se okreće u tvoju korist. Budi spremna da kažeš da."],["As pentakla","ti-plant","Nova poslovna prilika stiže. Uhvati je dok je sveža."],["Osmica štapova","ti-bolt","Stvari se ubrzavaju. Poruke i odgovori stižu brzo."],["Šestica štapova","ti-trophy","Priznanje i pohvale. Tvoj rad će biti viđen."],["Paž pentakla","ti-book","Uči i usavršavaj se. Nova veština donosi novi novac."],["Kraljica pentakla","ti-diamond","Brineš o biznisu kao o domu, i on ti vraća obiljem."],["Ljubavnici","ti-heart-handshake","Saradnja iz srca. Pravi klijent i ti se savršeno slažete."]];
+const CONS=[
+{n:"Kasiopeja",d:"Kraljica neba. Pokazuje svoje radove s ponosom.",p:[[60,90],[110,60],[165,95],[220,55],[270,85]]},
+{n:"Veliki medved",d:"Snaga i zaštita. Tvoj biznis ima čvrste temelje.",p:[[50,70],[95,80],[140,95],[180,110],[200,150],[255,150],[262,105]]},
+{n:"Lira",d:"Harmonija. Posao teče kao lepa melodija.",p:[[180,40],[160,85],[205,90],[150,140],[195,145]]},
+{n:"Orion",d:"Lovac. Hrabro ideš za klijentima koje želiš.",p:[[120,40],[230,50],[160,95],[180,98],[200,101],[110,150],[240,145]]},
+{n:"Labud",d:"Elegancija i preobražaj. Tvoj stil postaje prepoznatljiv.",p:[[180,30],[180,70],[180,110],[180,150],[100,90],[260,85]]},
+{n:"Lav",d:"Samopouzdanje. Stani iza svoje cene i svog rada.",p:[[90,120],[130,80],[160,60],[200,70],[210,110],[260,120],[290,150]]},
+{n:"Škorpija",d:"Intuicija. Prepoznaješ dobar posao na prvi pogled.",p:[[70,50],[110,70],[150,85],[180,110],[200,145],[240,155],[270,135]]},
+{n:"Blizanci",d:"Komunikacija. Tvoje poruke klijentima pogađaju pravo.",p:[[110,40],[115,90],[120,140],[200,45],[205,95],[210,145]]},
+{n:"Mali medved",d:"Severnjača. Uvek znaš kuda ide tvoj put.",p:[[70,150],[110,135],[150,125],[190,115],[230,95],[270,85],[262,135]]},
+{n:"Andromeda",d:"Oslobođenje. Puštaš ono što te koči.",p:[[60,140],[110,120],[160,100],[210,85],[260,70],[180,140]]},
+{n:"Pegaz",d:"Krila. Tvoj rad leti dalje nego što misliš.",p:[[90,60],[200,60],[200,150],[90,150],[40,110],[260,40]]},
+{n:"Severna kruna",d:"Nagrada. Dolazi priznanje za sav trud.",p:[[90,110],[120,80],[160,68],[200,70],[235,85],[260,115]]}];
+
+let pts=load('pts',0),coll=load('coll',{});
+function renderKol(){$('cg').innerHTML=CONS.map(c=>{const k=coll[c.n]||0;return '<div class="cc'+(k?' got':'')+'"><b style="color:'+(k?'var(--gold)':'var(--mute)')+'">'+c.n+'</b><p>'+c.d+'</p><div class="n">'+(k?'složeno '+k+'×':'još nije složeno')+'</div></div>'}).join('')}
+renderKol();
+
+const pos=["Sada","Savet","Ishod"];let flipped=0;
+function deal(){const d=[...TAROT].sort(()=>Math.random()-.5).slice(0,3);flipped=0;$('tmsg').textContent='';const sp=$('spread');sp.innerHTML='';
+d.forEach((c,i)=>{const el=document.createElement('div');el.className='tc';el.tabIndex=0;el.innerHTML='<small>'+pos[i]+'</small><i class="ti ti-moon-stars" style="font-size:34px;color:#7F77DD;margin:18px 0" aria-hidden="true"></i><small>dodirni</small>';
+const flip=()=>{if(el.dataset.f)return;el.dataset.f=1;el.style.transform='scale(.92)';setTimeout(()=>{el.style.transform='';el.innerHTML='<small>'+pos[i]+'</small><i class="ti '+c[1]+'" style="font-size:30px;color:var(--gold);margin:8px 0" aria-hidden="true"></i><div class="v" style="font-size:19px;font-weight:600">'+c[0]+'</div><div style="font-size:13px;line-height:1.4;color:var(--soft);margin-top:6px">'+c[2]+'</div>';flipped++;if(flipped===3)$('tmsg').textContent='Karte kažu: ideš pravim putem. Samo nastavi.'},200)};
+el.onclick=flip;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')flip()};sp.appendChild(el)})}
+deal();$('shuf').onclick=deal;
+
+let cur='',saved=load('saved',[]);
+function na(){let n;do{n=R(AFF)}while(n===cur);cur=n;$('abig').textContent=n}na();
+function renderSaved(){$('alist').innerHTML=saved.length?saved.map((s,i)=>'<div class="it"><i class="ti ti-heart" style="color:var(--pink)" aria-hidden="true"></i><span>'+esc(s)+'</span><button class="x" data-i="'+i+'" aria-label="Ukloni"><i class="ti ti-x" aria-hidden="true"></i></button></div>').join(''):'<p style="color:var(--mute);font-size:14px;margin:0">Još nema, sačuvaj neku koja ti legne.</p>'}
+renderSaved();
+$('alist').onclick=e=>{const b=e.target.closest('.x');if(!b)return;saved.splice(+b.dataset.i,1);save('saved',saved);renderSaved()};
+$('anext').onclick=na;
+$('asave').onclick=()=>{if(saved.includes(cur))return;saved.push(cur);save('saved',saved);renderSaved()};
+
+let wishes=load('wishes',[]);
+function renderW(){$('wlist').innerHTML=wishes.map((w,i)=>'<div class="it"><i class="ti ti-star" aria-hidden="true"></i><span>'+esc(w)+'</span><button class="x" data-i="'+i+'" aria-label="Ukloni"><i class="ti ti-x" aria-hidden="true"></i></button></div>').join('')}
+renderW();
+$('wlist').onclick=e=>{const b=e.target.closest('.x');if(!b)return;wishes.splice(+b.dataset.i,1);save('wishes',wishes);renderW()};
+$('wish').oninput=()=>$('werr').textContent='';
+const send=()=>{const v=$('wish').value.trim();if(!v){$('werr').textContent='Upiši želju prvo';return}
+wishes.unshift(v);save('wishes',wishes);$('wish').value='';$('wmsg').textContent=R(["Poslato. Univerzum je primio poruku.","Zvezde su zapisale. Sad pusti i veruj.","Gotovo, želja je na putu."]);renderW()};
+$('wsend').onclick=send;$('wish').onkeydown=e=>{if(e.key==='Enter')send()};
+
+const cv=$('cv'),x=cv.getContext('2d');const dpr=window.devicePixelRatio||1,W=360,H=520;cv.width=W*dpr;cv.height=H*dpr;x.scale(dpr,dpr);
+let order=[...Array(CONS.length).keys()].sort(()=>Math.random()-.5),oi=0,ci=order[0];
+let placed=0,stars=[],clouds=[],flying=[],parts=[],zz=[],bg=[],shoot=null,t=0,done=false,hug=0,blink=0,glow=0;
+for(let i=0;i<90;i++)bg.push({x:Math.random()*W,y:Math.random()*360,r:Math.random()*1.3+.3,ph:Math.random()*6});
+const SP=["#FAC775","#F4C0D1","#CECBF6","#9FE1CB","#B5D4F4"];
+const CP=[["#F4C0D1","#72243E"],["#CECBF6","#3C3489"],["#B5D4F4","#0C447C"],["#9FE1CB","#085041"],["#FAECE7","#712B13"]];
+function star5(cx,cy,r,c,a){x.save();x.globalAlpha=a;x.fillStyle=c;x.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r,an=-Math.PI/2+i*Math.PI/5;x.lineTo(cx+Math.cos(an)*rr,cy+Math.sin(an)*rr)}x.closePath();x.fill();x.restore()}
+function heart(cx,cy,s,c,a){x.save();x.globalAlpha=a;x.fillStyle=c;x.beginPath();x.moveTo(cx,cy+s*.35);x.bezierCurveTo(cx-s,cy-s*.3,cx-s*.45,cy-s,cx,cy-s*.4);x.bezierCurveTo(cx+s*.45,cy-s,cx+s,cy-s*.3,cx,cy+s*.35);x.fill();x.restore()}
+function circ(cx,cy,r,c){x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+function say(s){const a=$('aff');a.style.opacity=0;setTimeout(()=>{a.textContent=s;a.style.opacity=1},200)}
+function nCol(){return Object.values(coll).reduce((a,b)=>a+b,0)}
+function upd(){$('cnt').innerHTML='<i class="ti ti-heart" aria-hidden="true"></i> '+pts+' &nbsp; <i class="ti ti-star" aria-hidden="true"></i> '+nCol();$('cname').textContent='Sazvežđe: '+CONS[ci].n;save('pts',pts)}
+function spawnStar(){if(stars.length<3&&!done)stars.push({x:30+Math.random()*300,y:190+Math.random()*120,life:0,max:420+Math.random()*200,c:R(SP)})}
+function spawnCloud(){if(clouds.length<3){const dir=Math.random()<.5?1:-1;const p=R(CP);x.font="600 12px Nunito,sans-serif";const txt=R(CL);const w=Math.max(84,x.measureText(txt).width+34);clouds.push({x:dir>0?-w/2-10:W+w/2+10,y:175+Math.random()*150,v:dir*(.25+Math.random()*.2),w,txt,c:p[0],tc:p[1],ph:Math.random()*6})}}
+function cloud(c){const y=c.y+Math.sin(t/50+c.ph)*4,w=c.w;x.fillStyle=c.c;x.beginPath();x.roundRect(c.x-w/2,y-12,w,28,14);x.fill();circ(c.x-w*.18,y-12,15,c.c);circ(c.x+w*.12,y-16,19,c.c);circ(c.x+w*.34,y-6,11,c.c);x.fillStyle=c.tc;x.font="600 12px Nunito,sans-serif";x.textAlign="center";x.fillText(c.txt,c.x,y+6);c.dy=y}
+function burst(px,py,c,h){for(let i=0;i<(h?12:16);i++){const a=Math.random()*7,v=Math.random()*2+.5;parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(h?1:0),l:h?60:40,c,h})}}
+const MX=205,MY=418;
+function bed(){const br=Math.sin(t/60)*2.5;const hs=hug>0?Math.sin(hug/4)*3:0;
+x.fillStyle="#3C3489";x.beginPath();x.roundRect(14,372,332,150,[36,36,0,0]);x.fill();
+x.fillStyle="#534AB7";x.beginPath();x.roundRect(30,388,300,18,9);x.fill();
+for(let i=0;i<5;i++)heart(60+i*60,397,8,"#7F77DD",1);
+x.fillStyle="#FBEAF0";x.beginPath();x.ellipse(150,434,95,26,0,0,7);x.fill();
+for(let i=0;i<6;i++)circ(80+i*28,434+(i%2)*6,2.5,"#F4C0D1");
+const hx=MX,hy=MY+hs;
+circ(hx-26,hy-24,13,"#D9A877");circ(hx+26,hy-24,13,"#D9A877");circ(hx-26,hy-24,7,"#F4C0D1");circ(hx+26,hy-24,7,"#F4C0D1");
+circ(hx,hy,32,"#D9A877");
+x.fillStyle="#ED93B1";x.beginPath();x.moveTo(hx-30,hy-14);x.quadraticCurveTo(hx-8,hy-58,hx+42,hy-46);x.quadraticCurveTo(hx+18,hy-30,hx+30,hy-14);x.quadraticCurveTo(hx,hy-26,hx-30,hy-14);x.fill();
+for(let i=0;i<3;i++)circ(hx-14+i*16,hy-24-i*3,2,"#FBEAF0");
+circ(hx+44,hy-46,7,"#FBEAF0");
+x.fillStyle="#F2D3B0";x.beginPath();x.ellipse(hx,hy+10,15,11,0,0,7);x.fill();
+x.fillStyle="#4A1B0C";x.beginPath();x.ellipse(hx,hy+5,5,3.6,0,0,7);x.fill();
+x.strokeStyle="#4A1B0C";x.lineWidth=2;x.lineCap="round";
+x.beginPath();x.moveTo(hx,hy+8);x.lineTo(hx,hy+12);x.arc(hx-4,hy+12,4,0,Math.PI*.9);x.moveTo(hx,hy+12);x.arc(hx+4,hy+12,4,Math.PI,Math.PI*.1,true);x.stroke();
+if(blink>0||hug>0){circ(hx-12,hy-4,4.5,"#2C2C2C");circ(hx+12,hy-4,4.5,"#2C2C2C");circ(hx-10.5,hy-5.5,1.6,"#fff");circ(hx+13.5,hy-5.5,1.6,"#fff")}
+else{x.beginPath();x.arc(hx-12,hy-5,5,.2,Math.PI-.2);x.moveTo(hx+17,hy-4);x.arc(hx+12,hy-5,5,.2,Math.PI-.2);x.stroke()}
+x.globalAlpha=.55;circ(hx-22,hy+6,6,"#ED93B1");circ(hx+22,hy+6,6,"#ED93B1");x.globalAlpha=1;
+x.fillStyle="#D4537E";x.beginPath();x.moveTo(14,452-br);x.bezierCurveTo(120,436-br,240,444-br,346,438-br);x.lineTo(346,522);x.lineTo(14,522);x.fill();
+for(let i=0;i<9;i++)for(let j=0;j<3;j++)(j%2?heart:star5)(38+i*36+(j%2)*18,474+j*18-br*.5,j%2?7:5,"#FBEAF0",.7);
+x.strokeStyle="#F4C0D1";x.lineWidth=4;x.beginPath();x.moveTo(14,452-br);x.bezierCurveTo(120,436-br,240,444-br,346,438-br);x.stroke();
+circ(hx-24,448-br+hs*.3,11,"#D9A877");circ(hx+24,447-br+hs*.3,11,"#D9A877");
+circ(hx-24,450-br+hs*.3,5,"#F2D3B0");circ(hx+24,449-br+hs*.3,5,"#F2D3B0");}
+function draw(){t++;if(hug>0)hug--;if(blink>0)blink--;if(glow>0)glow--;
+x.fillStyle="#1a1640";x.fillRect(0,0,W,H);
+for(const s of bg){x.globalAlpha=.4+.4*Math.sin(t/40+s.ph);circ(s.x,s.y,s.r,"#EEEDFE")}x.globalAlpha=1;
+circ(318,40,22,"#FAEEDA");circ(307,33,20,"#1a1640");
+x.fillStyle=glow>0?"#FAC775":"#AFA9EC";x.font="600 13px Nunito,sans-serif";x.textAlign="left";x.fillText(CONS[ci].n,14,24);
+const c=CONS[ci].p;x.strokeStyle=glow>0?"#FAC775":"#AFA9EC";x.lineWidth=glow>0?2.5:1.5;x.globalAlpha=.85;x.beginPath();for(let i=0;i<placed;i++){i?x.lineTo(c[i][0],c[i][1]):x.moveTo(c[i][0],c[i][1])}x.stroke();x.globalAlpha=1;
+c.forEach((p,i)=>{if(i<placed)star5(p[0],p[1],(glow>0?10:7)+Math.sin(t/20+i)*1.5,"#FAC775",1);else{x.globalAlpha=.25+.15*Math.sin(t/25+i);x.strokeStyle="#CECBF6";x.lineWidth=1.5;x.beginPath();x.arc(p[0],p[1],5,0,7);x.stroke();x.globalAlpha=1}});
+if(t%65===0)spawnStar();if(t%130===20)spawnCloud();
+if(t%150===0&&hug===0)zz.push({x:MX+36,y:MY-50,l:0});
+zz=zz.filter(z=>{z.l++;x.globalAlpha=Math.max(0,1-z.l/120);x.fillStyle="#CECBF6";x.font="600 "+(12+z.l/14)+"px Nunito,sans-serif";x.textAlign="left";x.fillText("z",z.x+Math.sin(z.l/12)*6,z.y-z.l*.4);x.globalAlpha=1;return z.l<120});
+if(!shoot&&!done&&Math.random()<.003)shoot={x:-20,y:40+Math.random()*110,vx:3.2,vy:1.3};
+if(shoot){x.strokeStyle="#FAEEDA";x.lineWidth=2;x.beginPath();x.moveTo(shoot.x,shoot.y);x.lineTo(shoot.x-40,shoot.y-16);x.stroke();star5(shoot.x,shoot.y,7,"#FAEEDA",1);shoot.x+=shoot.vx;shoot.y+=shoot.vy;if(shoot.x>W+40)shoot=null}
+clouds=clouds.filter(c=>{c.x+=c.v;cloud(c);return c.x>-c.w-30&&c.x<W+c.w+30});
+stars=stars.filter(s=>{s.life++;const k=s.life/s.max;const a=k<.15?k/.15:k>.8?(1-k)/.2:1;s.y-=.1;star5(s.x,s.y,11+Math.sin(s.life/10)*2,s.c,a);return s.life<s.max});
+flying=flying.filter(f=>{f.k+=.03;const e=1-Math.pow(1-f.k,3);star5(f.x+(f.tx-f.x)*e,f.y+(f.ty-f.y)*e,9,"#FAC775",1);if(f.k>=1){placed++;check();return false}return true});
+parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.h?.01:.03;p.l--;const a=Math.max(0,p.l/(p.h?60:40));p.h?heart(p.x,p.y,7,p.c,a):(x.globalAlpha=a,circ(p.x,p.y,2,p.c),x.globalAlpha=1);return p.l>0});
+bed();requestAnimationFrame(draw)}
+function check(){if(placed>=CONS[ci].p.length&&!done){done=true;glow=150;const nm=CONS[ci].n;coll[nm]=(coll[nm]||0)+1;save('coll',coll);upd();CONS[ci].p.forEach(p=>burst(p[0],p[1],"#FAC775"));
+const tc=R(TAROT);$('cicon').innerHTML='<i class="ti '+tc[1]+'" aria-hidden="true"></i>';$('ctitle').textContent=tc[0];$('ctext').textContent=tc[2];$('card').style.display='block';
+say(nm+": "+CONS[ci].d);
+setTimeout(()=>{oi++;if(oi>=order.length){order.sort(()=>Math.random()-.5);oi=0;if(order[0]===ci)order.push(order.shift())}ci=order[oi];placed=0;done=false;stars=[];upd()},3200)}}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height;
+if(shoot&&Math.hypot(px-shoot.x,py-shoot.y)<35){burst(shoot.x,shoot.y,"#FAEEDA");say("Zvezda padalica! Zamisli posao iz snova, već je na putu.");shoot=null;pts+=5;upd();return}
+for(let i=0;i<stars.length;i++){const s=stars[i];if(Math.hypot(px-s.x,py-s.y)<28){stars.splice(i,1);burst(s.x,s.y,s.c);pts++;upd();say(R(AFF));const n=placed+flying.length,c=CONS[ci].p;if(n<c.length&&!done)flying.push({x:s.x,y:s.y,tx:c[n][0],ty:c[n][1],k:0});return}}
+for(let i=0;i<clouds.length;i++){const c=clouds[i];if(Math.abs(px-c.x)<c.w/2+10&&Math.abs(py-c.dy)<28){clouds.splice(i,1);burst(c.x,c.dy,"#F4C0D1",1);burst(c.x,c.dy,c.c,1);pts+=2;upd();say(c.txt+". Stvarno.");return}}
+if(Math.hypot(px-MX,py-MY)<45){hug=60;blink=60;burst(MX,MY-30,"#ED93B1",1);pts++;upd();say(R(MEDA));return}
+if(Math.hypot(px-318,py-40)<30){burst(318,40,"#FAEEDA");say(R(MOON));return}});
+upd();draw();
+}
+</script>
+</body>
+</html>
