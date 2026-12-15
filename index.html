@@ -43,12 +43,22 @@ nav button.on{background:var(--panel);border-color:var(--gold);color:var(--gold)
 
 <style>
 #cv{width:100%;display:block;border-radius:20px;touch-action:manipulation;cursor:pointer}
+#skywrap{position:relative}
+#shoothint{position:absolute;left:50%;top:37%;transform:translate(-50%,6px);max-width:86%;padding:7px 14px;border-radius:14px;background:rgba(20,16,52,.82);border:1px solid rgba(250,199,117,.55);color:#FAEEDA;font-size:13px;text-align:center;pointer-events:none;opacity:0;transition:opacity .8s ease,transform .8s ease}
+#shoothint.on{opacity:1;transform:translate(-50%,0)}
+#swish{position:absolute;display:none;flex-direction:column;gap:8px;width:min(250px,78%);padding:12px;border-radius:16px;background:rgba(26,21,62,.94);border:1px solid #FAC775;box-shadow:0 8px 30px rgba(0,0,0,.45),0 0 24px rgba(250,199,117,.25);z-index:3}
+#swish.on{display:flex;animation:swin .45s ease}
+@keyframes swin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#swish input{min-height:42px;padding:9px 12px;font-size:16px;background:#14112e;border-color:#7F77DD}
+#swish button{min-height:42px;background:linear-gradient(135deg,#FAC775,#E8B23A);color:#2a1f4d;border:0;font-weight:600}
 .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:8px 4px 0}
 #aff{min-height:56px;text-align:center;font-size:21px;line-height:1.4;padding:12px 8px 4px;transition:opacity .9s ease,transform .9s ease}
 .card{background:var(--panel);border:1px solid var(--mute);border-radius:18px;padding:20px 18px;text-align:center}
 </style>
 <section id="igra" class="sec on">
-<canvas id="cv" width="360" height="520"></canvas>
+<div id="skywrap"><canvas id="cv" width="360" height="520"></canvas>
+<div id="shoothint" aria-live="polite">Dodirni zvezdu padalicu i zamisli želju ✨</div>
+<form id="swish" autocomplete="off"><input id="swin" type="text" maxlength="120" placeholder="Zamisli želju…" aria-label="Zamisli želju"><button type="submit">Pošalji želju</button></form></div>
 <div class="row"><span id="cname"></span><span id="cnt"></span></div>
 <div class="tools">
 <button id="snd" aria-pressed="false"><i class="ti ti-volume-off" aria-hidden="true"></i> <span>Zvuk</span></button>
@@ -261,7 +271,7 @@ for(let i=0;i<9;i++)for(let j=0;j<3;j++)(j%2?heart:star5)(38+i*36+(j%2)*18,474+j
 x.strokeStyle="#F4C0D1";x.lineWidth=4;x.beginPath();x.moveTo(14,452-br);x.bezierCurveTo(120,436-br,240,444-br,346,438-br);x.stroke();
 circ(hx-24,448-br+hs*.3,11,"#D9A877");circ(hx+24,447-br+hs*.3,11,"#D9A877");
 circ(hx-24,450-br+hs*.3,5,"#F2D3B0");circ(hx+24,449-br+hs*.3,5,"#F2D3B0");}
-let ambient=[];
+let ambient=[],shootPaused=false,shootHintDone=!!load('shoothint',0);
 function drawTrail(px,py,vx,vy,len,a){const n=Math.hypot(vx,vy),tx=px-vx/n*len,ty=py-vy/n*len;const g=x.createLinearGradient(px,py,tx,ty);g.addColorStop(0,'rgba(255,244,220,'+(.95*a)+')');g.addColorStop(1,'rgba(255,244,220,0)');x.strokeStyle=g;x.lineWidth=2;x.lineCap='round';x.beginPath();x.moveTo(px,py);x.lineTo(tx,ty);x.stroke()}
 function drawWishStars(){for(const w of wishStars){const tw=.75+.25*Math.sin(t/30+w.ph);x.save();x.translate(w.x,w.y);x.rotate(Math.PI/4);star5(0,0,6.5,"#FFE3A3",tw);x.restore();x.globalAlpha=.35*tw;circ(w.x,w.y,11,"#FAC775");x.globalAlpha=1}}
 function wishSpot(){for(let k=0;k<40;k++){const px=24+Math.random()*312,py=150+Math.random()*36;if(wishStars.every(w=>Math.hypot(w.x-px,w.y-py)>20))return [px,py]}return [24+Math.random()*312,150+Math.random()*36]}
@@ -278,8 +288,13 @@ c.forEach((p,i)=>{if(i<placed)star5(p[0],p[1],(glow>0?10:7)+Math.sin(t/20+i)*1.5
 if(t%65===0)spawnStar();if(t%130===20)spawnCloud();
 if(t%150===0&&hug===0)zz.push({x:MX+36,y:MY-50,l:0});
 zz=zz.filter(z=>{z.l++;x.globalAlpha=Math.max(0,1-z.l/120);x.fillStyle="#CECBF6";x.font="600 "+(12+z.l/14)+"px Jost,sans-serif";x.textAlign="left";x.fillText("z",z.x+Math.sin(z.l/12)*6,z.y-z.l*.4);x.globalAlpha=1;return z.l<120});
-if(!shoot&&!done&&Math.random()<.006)shoot={x:-20,y:30+Math.random()*120,vx:3.2,vy:1.3};
-if(shoot){drawTrail(shoot.x,shoot.y,shoot.vx,shoot.vy,70,1);star5(shoot.x,shoot.y,7,"#FAEEDA",1);shoot.x+=shoot.vx;shoot.y+=shoot.vy;if(shoot.x>W+40)shoot=null}
+if(!shoot&&!done&&!shootPaused&&Math.random()<.009){const L=Math.random()<.7;shoot={x:L?-20:W+20,y:20+Math.random()*110,vx:(L?1:-1)*1.35,vy:.5,hist:[]}}
+if(shoot){if(!shootPaused){shoot.hist.push([shoot.x,shoot.y]);if(shoot.hist.length>40)shoot.hist.shift()}
+drawTrail(shoot.x,shoot.y,shoot.vx,shoot.vy,70,1);star5(shoot.x,shoot.y,shootPaused?9+Math.sin(t/8)*1.5:7,"#FAEEDA",1);
+if(shootPaused){x.globalAlpha=.35+.2*Math.sin(t/10);x.strokeStyle="#FAEEDA";x.lineWidth=1.2;x.beginPath();x.arc(shoot.x,shoot.y,18,0,7);x.stroke();x.globalAlpha=1}
+if(!shootHintDone&&!shootPaused&&shoot.x>20&&shoot.x<W-20){shootHintDone=true;save('shoothint',1);const h=$('shoothint');h.classList.add('on');setTimeout(()=>h.classList.remove('on'),7000)}
+if(!shootPaused){shoot.x+=shoot.vx;shoot.y+=shoot.vy;if(shoot.x>W+40||shoot.x<-40)shoot=null}}
+cv.dataset.shoot=shoot?JSON.stringify([Math.round(shoot.x),Math.round(shoot.y),+shootPaused]):'';cv.dataset.wishes=JSON.stringify(wishStars.map(w=>[Math.round(w.x),Math.round(w.y)]))
 if(!RM&&Math.random()<.004)ambient.push({x:Math.random()*W*.7,y:Math.random()*120,vx:2.4,vy:1.1,l:50});
 ambient=ambient.filter(a=>{a.l--;const k=Math.sin((1-a.l/50)*Math.PI);drawTrail(a.x,a.y,a.vx,a.vy,50,k*.7);a.x+=a.vx;a.y+=a.vy;return a.l>0});
 wishFly=wishFly.filter(w=>{w.k+=.008;const e=1-Math.pow(1-w.k,3);const yy=w.y0+(w.ty-w.y0)*e,xx=w.x0+(w.tx-w.x0)*e+Math.sin(w.k*9)*8*(1-e);star5(xx,yy,8,"#FFE3A3",.6+.4*e);if(w.k>=1){wishStars.push({x:w.tx,y:w.ty,txt:w.txt,ph:Math.random()*6});save('wstars',wishStars.map(q=>[q.x,q.y,q.txt,q.ph]));burst(w.tx,w.ty,"#FFE3A3");return false}return true});
@@ -296,9 +311,24 @@ const tc=R(TAROT);$('cicon').innerHTML='<i class="ti '+tc[1]+'" aria-hidden="tru
 say(nm+": "+CONS[ci].d);chord();setTimeout(()=>{if(done)say(nextAff())},1700);
 setTimeout(()=>{$('card').style.display='none'},6000);
 setTimeout(()=>{oi++;if(oi>=order.length){order.sort(()=>Math.random()-.5);oi=0;if(order[0]===ci)order.push(order.shift())}ci=order[oi];placed=0;done=false;stars=[];upd()},5200)}}
+function hitShoot(px,py){const pts=[[shoot.x,shoot.y],...(shoot.hist||[]).slice(-40)];
+for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[Math.min(i+1,pts.length-1)];const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let k=L?((px-a[0])*dx+(py-a[1])*dy)/L:0;k=Math.max(0,Math.min(1,k));
+if(Math.hypot(px-(a[0]+k*dx),py-(a[1]+k*dy))<(i<3?44:34))return true}return false}
+function openSwish(){const f=$('swish'),r=cv.getBoundingClientRect(),wr=$('skywrap').getBoundingClientRect();f.classList.add('on');$('swin').value='';
+const fw=f.offsetWidth,fh=f.offsetHeight;let lx=r.left-wr.left+shoot.x*r.width/W-fw/2,ly=r.top-wr.top+shoot.y*r.height/H+26;
+lx=Math.max(6,Math.min(r.width-fw-6,lx));if(ly+fh>r.height-6)ly=r.top-wr.top+shoot.y*r.height/H-fh-26;f.style.left=lx+'px';f.style.top=ly+'px';
+say("Zvezda padalica je zastala. Zamisli želju ✨");setTimeout(()=>{try{$('swin').focus({preventScroll:true})}catch(e){}},350)}
+function closeSwish(remove){ $('swish').classList.remove('on');shootPaused=false;if(remove)shoot=null}
+$('swish').addEventListener('submit',e=>{e.preventDefault();const v=$('swin').value.trim();if(!v){$('swin').focus({preventScroll:true});return}
+const sx=shoot?shoot.x:180,sy=shoot?shoot.y:120;wishes.unshift(v);save('wishes',wishes);renderW();const sp=wishSpot();wishFly.push({x0:sx,y0:sy,tx:sp[0],ty:sp[1],k:0,txt:v});burst(sx,sy,"#FFE3A3");chime(987.77,.16);
+closeSwish(true);say("Želja je poslata zvezdama. Uskoro će zasijati na tvom nebu.")});
+$('swin').addEventListener('keydown',e=>{if(e.key==='Escape')closeSwish(false)});
+document.addEventListener('pointerdown',e=>{if(shootPaused&&!e.target.closest('#swish')&&e.target!==cv)closeSwish(false)},true);
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height;
-if(shoot&&Math.hypot(px-shoot.x,py-shoot.y)<35){burst(shoot.x,shoot.y,"#FAEEDA");say("Zvezda padalica! Zamisli posao iz snova, već je na putu.");shoot=null;pts+=5;upd();chime(1046.5,.18);return}
-for(const w of wishStars){if(Math.hypot(px-w.x,py-w.y)<20){burst(w.x,w.y,"#FFE3A3");say("Tvoja želja: "+w.txt);chime(880,.14);return}}
+if(shootPaused){if(!hitShoot(px,py))closeSwish(false);return}
+let wd=1e9;for(const w of wishStars)wd=Math.min(wd,Math.hypot(px-w.x,py-w.y));
+if(shoot&&hitShoot(px,py)&&(wd>=34||Math.hypot(px-shoot.x,py-shoot.y)<wd)){shootPaused=true;pts+=5;upd();chime(1046.5,.18);$('shoothint').classList.remove('on');openSwish();return}
+let bw=null,bd=34;for(const w of wishStars){const d=Math.hypot(px-w.x,py-w.y);if(d<bd){bd=d;bw=w}}if(bw){const w=bw;burst(w.x,w.y,"#FFE3A3");say("Tvoja želja: "+w.txt);chime(880,.14);return}
 for(let i=0;i<stars.length;i++){const s=stars[i];if(Math.hypot(px-s.x,py-s.y)<28){stars.splice(i,1);burst(s.x,s.y,s.c);pts++;upd();say(nextAff());chime();const n=placed+flying.length,c=CONS[ci].p;if(n<c.length&&!done)flying.push({x:s.x,y:s.y,tx:c[n][0],ty:c[n][1],k:0});return}}
 for(let i=0;i<clouds.length;i++){const c=clouds[i];if(Math.abs(px-c.x)<c.w/2+10&&Math.abs(py-c.dy)<28){clouds.splice(i,1);burst(c.x,c.dy,"#F4C0D1",1);burst(c.x,c.dy,c.c,1);pts+=2;upd();say(c.txt+". Stvarno.");chime(659.25,.12);return}}
 if(Math.hypot(px-MX,py-MY)<45){hug=60;blink=60;burst(MX,MY-30,"#ED93B1",1);pts++;upd();say(R(MEDA));chime(587.33,.12);return}
